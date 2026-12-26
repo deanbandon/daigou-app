@@ -158,6 +158,21 @@
 
           <!-- Product Info -->
           <div class="space-y-3">
+            <!-- Buyer Field -->
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="input-buyer" class="text-xs font-semibold text-slate-700 flex items-center gap-1">
+                  <i data-lucide="user" class="w-3.5 h-3.5 text-violet-600"></i>
+                  <span>購買人 / 委託人</span>
+                </label>
+                <span class="text-[11px] text-slate-400">可點選下方常用或直接輸入</span>
+              </div>
+              <input id="input-buyer" type="text" list="buyer-datalist" placeholder="例如：王小姐、陳先生、自用"
+                class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 outline-none transition" />
+              <datalist id="buyer-datalist"></datalist>
+              <div id="quick-buyers-list" class="flex flex-wrap gap-1.5 mt-1.5"></div>
+            </div>
+
             <div>
               <label for="input-name" class="block text-xs font-semibold text-slate-700 mb-1">
                 品項名稱 <span class="text-rose-500">*</span>
@@ -167,8 +182,8 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="sm:col-span-2">
-                <div class="flex items-center justify-between mb-1 gap-1">
+              <div class="sm:col-span-2 space-y-1.5">
+                <div class="flex items-center justify-between gap-1">
                   <label for="input-barcode" class="text-xs font-semibold text-slate-700">國際編碼 (JAN / EAN / UPC)</label>
                   <span id="barcode-badge" class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">支援鏡頭 / 掃碼槍</span>
                 </div>
@@ -190,6 +205,20 @@
                   </button>
                   <input id="input-barcode-photo" type="file" accept="image/*" capture="environment" class="hidden" />
                 </div>
+
+                <!-- Online Barcode Lookup Control -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                  <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer select-none">
+                    <input id="toggle-auto-lookup" type="checkbox" checked class="w-3.5 h-3.5 rounded text-indigo-600 border-slate-300 focus:ring-indigo-500" />
+                    <span>有網路時自動查品名</span>
+                  </label>
+                  <button type="button" id="btn-lookup-barcode"
+                    class="px-2 py-0.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-semibold transition inline-flex items-center gap-1">
+                    <i data-lucide="globe" class="w-3 h-3"></i>
+                    <span>手動聯網查品名</span>
+                  </button>
+                </div>
+                <div id="barcode-lookup-status" class="hidden text-[11px] px-2.5 py-1.5 rounded-lg border"></div>
               </div>
 
               <div>
@@ -392,8 +421,8 @@
 
           <!-- Note -->
           <div>
-            <label for="input-note" class="block text-xs font-semibold text-slate-700 mb-1">備註 / 委託人 / 規格</label>
-            <input id="input-note" type="text" placeholder="例如：王小姐指定、白色款、護照免稅櫃檯結帳"
+            <label for="input-note" class="block text-xs font-semibold text-slate-700 mb-1">備註 / 規格 / 顏色</label>
+            <input id="input-note" type="text" placeholder="例如：白色款、L號、護照免稅櫃檯結帳"
               class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 outline-none" />
           </div>
 
@@ -417,15 +446,18 @@
           <div class="flex flex-col sm:flex-row gap-2.5">
             <div class="relative flex-1">
               <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-              <input id="filter-search" type="text" placeholder="搜尋品項名稱、國際編碼、店家或備註..."
+              <input id="filter-search" type="text" placeholder="搜尋購買人、品項名稱、國際編碼、店家或備註..."
                 class="w-full pl-10 pr-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:border-indigo-500 outline-none" />
             </div>
-            <div class="flex gap-2">
-              <select id="filter-location" class="flex-1 sm:w-40 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
-                <option value="">全部購買地點</option>
+            <div class="flex flex-wrap sm:flex-nowrap gap-2">
+              <select id="filter-buyer" class="flex-1 sm:w-32 px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+                <option value="">全部購買人</option>
               </select>
-              <select id="filter-currency" class="w-28 px-3 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
-                <option value="">全部幣別</option>
+              <select id="filter-location" class="flex-1 sm:w-36 px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+                <option value="">全部地點</option>
+              </select>
+              <select id="filter-currency" class="w-24 px-2.5 py-2 text-xs sm:text-sm rounded-xl border border-slate-300 bg-white focus:border-indigo-500 outline-none">
+                <option value="">幣別</option>
                 <option value="JPY">JPY</option>
                 <option value="KRW">KRW</option>
                 <option value="USD">USD</option>
@@ -446,6 +478,7 @@
               <label for="filter-sort" class="text-slate-500">排序：</label>
               <select id="filter-sort" class="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 font-medium outline-none">
                 <option value="newest">最新建立</option>
+                <option value="buyer">依購買人</option>
                 <option value="price_desc">實付台幣 (高→低)</option>
                 <option value="price_asc">實付台幣 (低→高)</option>
                 <option value="location">依購買地點</option>
@@ -531,6 +564,15 @@
 
     <!-- VIEW 3: ANALYTICS & EXPORT -->
     <section id="view-analytics" class="hidden space-y-5">
+      <!-- Breakdown by Buyer -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2 mb-4">
+          <i data-lucide="users" class="w-5 h-5 text-violet-600"></i>
+          各購買人採買金額彙總（方便對帳請款）
+        </h3>
+        <div id="analytics-by-buyer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
         <!-- Breakdown by Location -->
         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -667,6 +709,7 @@
       const STORAGE_KEY_ITEMS = 'daigou_tracker_items_v1';
       const STORAGE_KEY_LOCATIONS = 'daigou_tracker_locations_v1';
       const STORAGE_KEY_RATES = 'daigou_tracker_rates_v1';
+      const STORAGE_KEY_PREFS = 'daigou_tracker_prefs_v1';
 
       const CURRENCY_META = {
         JPY: { symbol: '¥', defaultRate: 0.215, decimals: 0, label: '日圓' },
@@ -714,6 +757,7 @@
       const SAMPLE_ITEMS = [
         {
           id: 'item-sample-1',
+          buyer: '王小姐',
           name: '合利他命 EX Plus 270錠 (範例)',
           barcode: '4987123145428',
           qty: 2,
@@ -735,6 +779,7 @@
         },
         {
           id: 'item-sample-2',
+          buyer: '陳先生',
           name: 'Torriden 玻尿酸保濕精華 50ml 雙入組 (範例)',
           barcode: '8809784600152',
           qty: 3,
@@ -756,6 +801,7 @@
         },
         {
           id: 'item-sample-3',
+          buyer: '自用',
           name: '明治膠原蛋白粉 補充包 28日份 (範例)',
           barcode: '4902777307206',
           qty: 4,
@@ -784,8 +830,12 @@
         items: [],
         locations: [],
         rates: {},
+        prefs: {
+          autoLookupBarcode: true
+        },
         filters: {
           search: '',
+          buyer: '',
           location: '',
           currency: '',
           sort: 'newest'
@@ -815,6 +865,10 @@
         const savedItems = storageGet(STORAGE_KEY_ITEMS);
         const savedLocs = storageGet(STORAGE_KEY_LOCATIONS);
         const savedRates = storageGet(STORAGE_KEY_RATES);
+        const savedPrefs = storageGet(STORAGE_KEY_PREFS);
+        if (savedPrefs && typeof savedPrefs.autoLookupBarcode === 'boolean') {
+          state.prefs.autoLookupBarcode = savedPrefs.autoLookupBarcode;
+        }
 
         state.items = Array.isArray(savedItems) ? savedItems : SAMPLE_ITEMS.slice();
         state.locations = Array.isArray(savedLocs) ? savedLocs : SAMPLE_LOCATIONS.slice();
@@ -1180,22 +1234,46 @@
           ...state.locations.map(l => l.name),
           ...state.items.map(i => i.locationName).filter(Boolean)
         ]));
-        filterLoc.innerHTML = '<option value="">全部購買地點</option>' +
+        filterLoc.innerHTML = '<option value="">全部地點</option>' +
           uniqueLocNames.map(name => `<option value="${escapeHtml(name)}" ${name === currentVal ? 'selected' : ''}>${escapeHtml(name)}</option>`).join('');
+
+        // Update Buyer datalist, quick chips, and filter dropdown
+        const uniqueBuyers = Array.from(new Set(state.items.map(i => (i.buyer || '').trim()).filter(Boolean)));
+        const datalist = document.getElementById('buyer-datalist');
+        if (datalist) {
+          datalist.innerHTML = uniqueBuyers.map(b => `<option value="${escapeHtml(b)}"></option>`).join('');
+        }
+        const quickBuyers = document.getElementById('quick-buyers-list');
+        if (quickBuyers) {
+          quickBuyers.innerHTML = uniqueBuyers.slice(0, 8).map(b => `
+            <button type="button" data-apply-buyer="${escapeHtml(b)}"
+              class="px-2 py-0.5 rounded-full bg-violet-50 hover:bg-violet-100 border border-violet-200 text-[11px] font-medium text-violet-800 transition">
+              ${escapeHtml(b)}
+            </button>
+          `).join('');
+        }
+        const filterBuyer = document.getElementById('filter-buyer');
+        if (filterBuyer) {
+          const curBuyer = state.filters.buyer;
+          filterBuyer.innerHTML = '<option value="">全部購買人</option>' +
+            uniqueBuyers.map(b => `<option value="${escapeHtml(b)}" ${b === curBuyer ? 'selected' : ''}>${escapeHtml(b)}</option>`).join('');
+        }
       }
 
       // Render Items List
       function renderItemsList() {
         const container = document.getElementById('items-list');
         const q = state.filters.search.trim().toLowerCase();
+        const buyerFilter = state.filters.buyer;
         const locFilter = state.filters.location;
         const curFilter = state.filters.currency;
 
         let filtered = state.items.filter(item => {
+          if (buyerFilter && (item.buyer || '').trim() !== buyerFilter) return false;
           if (locFilter && item.locationName !== locFilter) return false;
           if (curFilter && item.currency !== curFilter) return false;
           if (q) {
-            const hay = [item.name, item.barcode, item.locationName, item.locationAddress, item.note].join(' ').toLowerCase();
+            const hay = [item.buyer, item.name, item.barcode, item.locationName, item.locationAddress, item.note].join(' ').toLowerCase();
             if (!hay.includes(q)) return false;
           }
           return true;
@@ -1203,6 +1281,9 @@
 
         // Sort
         filtered.sort((a, b) => {
+          if (state.filters.sort === 'buyer') {
+            return (a.buyer || '未指定').localeCompare(b.buyer || '未指定', 'zh-Hant');
+          }
           if (state.filters.sort === 'price_desc') {
             return calculatePricing(b).twdPostDiscPostTax - calculatePricing(a).twdPostDiscPostTax;
           }
@@ -1216,7 +1297,7 @@
         });
 
         document.getElementById('list-shown-count').textContent = filtered.length;
-        const hasFilter = Boolean(q || locFilter || curFilter);
+        const hasFilter = Boolean(q || buyerFilter || locFilter || curFilter);
         document.getElementById('btn-clear-filters').classList.toggle('hidden', !hasFilter);
 
         if (filtered.length === 0) {
@@ -1251,6 +1332,13 @@
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 space-y-1">
                   <div class="flex flex-wrap items-center gap-2">
+                    ${item.buyer ? `
+                      <button type="button" data-filter-buyer="${escapeHtml(item.buyer)}" title="篩選此購買人"
+                        class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-violet-100 hover:bg-violet-200 text-violet-800 transition">
+                        <i data-lucide="user" class="w-3 h-3"></i>
+                        <span>${escapeHtml(item.buyer)}</span>
+                      </button>
+                    ` : ''}
                     <h3 class="text-sm sm:text-base font-bold text-slate-900 break-words">${escapeHtml(item.name)}</h3>
                     <span class="px-2 py-0.5 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 tabular-nums">×${c.qty}</span>
                     <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600">稅 ${item.taxRate}%・${escapeHtml(discLabel)}</span>
@@ -1282,6 +1370,10 @@
                 </div>
 
                 <div class="flex items-center gap-1 shrink-0">
+                  <button type="button" data-duplicate-item="${escapeHtml(item.id)}" title="複製此商品給其他購買人"
+                    class="p-2 rounded-lg text-slate-500 hover:text-violet-600 hover:bg-violet-50 transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </button>
                   <button type="button" data-edit-item="${escapeHtml(item.id)}" title="編輯"
                     class="p-2 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
                     <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -1397,6 +1489,44 @@
 
       // Render Analytics (View 3)
       function renderAnalytics() {
+        // By Buyer
+        const buyerMap = {};
+        state.items.forEach(item => {
+          const key = (item.buyer || '').trim() || '未指定購買人';
+          if (!buyerMap[key]) buyerMap[key] = { count: 0, qty: 0, twdPreTax: 0, twdPostTax: 0 };
+          const c = calculatePricing(item);
+          buyerMap[key].count += 1;
+          buyerMap[key].qty += c.qty;
+          buyerMap[key].twdPreTax += c.twdPostDiscPreTax;
+          buyerMap[key].twdPostTax += c.twdPostDiscPostTax;
+        });
+        const buyerEntries = Object.entries(buyerMap).sort((a, b) => b[1].twdPostTax - a[1].twdPostTax);
+        const buyerEl = document.getElementById('analytics-by-buyer');
+        if (buyerEl) {
+          if (buyerEntries.length === 0) {
+            buyerEl.innerHTML = '<p class="text-xs text-slate-400">尚無採買資料可統計。</p>';
+          } else {
+            buyerEl.innerHTML = buyerEntries.map(([buyerName, stat]) => `
+              <div class="p-3.5 rounded-xl bg-violet-50/50 border border-violet-200/80 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-sm font-bold text-slate-900 truncate">${escapeHtml(buyerName)}</span>
+                  <span class="text-xs font-medium text-violet-700 bg-violet-100 px-2 py-0.5 rounded-full tabular-nums shrink-0">${stat.count}筆 / ${stat.qty}件</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-xs tabular-nums">
+                  <div>
+                    <div class="text-[11px] text-slate-500">折後未稅 (約台幣)</div>
+                    <div class="font-bold text-emerald-700">NT$${formatTWD(stat.twdPreTax)}</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] text-slate-500">折後含稅 (約台幣)</div>
+                    <div class="font-bold text-indigo-900">NT$${formatTWD(stat.twdPostTax)}</div>
+                  </div>
+                </div>
+              </div>
+            `).join('');
+          }
+        }
+
         // By Location
         const locMap = {};
         state.items.forEach(item => {
@@ -1526,7 +1656,10 @@
         const lng = keepLocation ? document.getElementById('input-lng').value : '';
 
         document.getElementById('edit-id').value = '';
+        document.getElementById('input-buyer').value = '';
         document.getElementById('input-name').value = '';
+        const lookupEl = document.getElementById('barcode-lookup-status');
+        if (lookupEl) lookupEl.classList.add('hidden');
         document.getElementById('input-barcode').value = '';
         document.getElementById('input-qty').value = '1';
         document.getElementById('input-price').value = '';
@@ -1573,6 +1706,7 @@
         if (!item) return;
         switchTab('record');
         document.getElementById('edit-id').value = item.id;
+        document.getElementById('input-buyer').value = item.buyer || '';
         document.getElementById('input-name').value = item.name || '';
         document.getElementById('input-barcode').value = item.barcode || '';
         document.getElementById('input-qty').value = item.qty || 1;
@@ -1598,6 +1732,40 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      // Duplicate Item for another buyer
+      function startDuplicateItem(itemId) {
+        const item = state.items.find(i => i.id === itemId);
+        if (!item) return;
+        switchTab('record');
+        document.getElementById('edit-id').value = '';
+        document.getElementById('input-buyer').value = '';
+        document.getElementById('input-name').value = item.name || '';
+        document.getElementById('input-barcode').value = item.barcode || '';
+        document.getElementById('input-qty').value = item.qty || 1;
+        document.getElementById('input-currency').value = item.currency || 'JPY';
+        document.getElementById('input-rate').value = item.exchangeRate ?? state.rates[item.currency] ?? 1;
+        document.getElementById('input-price').value = item.inputPrice ?? '';
+        setPriceMode(item.priceMode || 'tax_excluded');
+        document.getElementById('input-tax').value = item.taxRate ?? 10;
+        document.getElementById('input-discount-type').value = item.discountType || 'percent';
+        document.getElementById('input-discount').value = item.discountValue ?? 0;
+        document.getElementById('input-discount-order').value = item.discountOrder || 'before_tax';
+        document.getElementById('input-loc-name').value = item.locationName || '';
+        document.getElementById('input-loc-address').value = item.locationAddress || '';
+        document.getElementById('input-lat').value = item.lat != null ? item.lat : '';
+        document.getElementById('input-lng').value = item.lng != null ? item.lng : '';
+        document.getElementById('input-note').value = item.note || '';
+
+        document.getElementById('form-heading').textContent = '複製新增代購品項';
+        document.getElementById('btn-submit-text').textContent = '儲存為新紀錄';
+        document.getElementById('btn-cancel-edit').classList.remove('hidden');
+        updateBarcodeBadge();
+        updateLiveCalculator();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        setTimeout(() => document.getElementById('input-buyer').focus(), 200);
+        showToast('已複製「' + item.name + '」，請填入新的購買人並儲存');
+      }
+
       // Export CSV
       function exportCSV() {
         if (state.items.length === 0) {
@@ -1605,7 +1773,7 @@
           return;
         }
         const headers = [
-          '紀錄時間', '品項名稱', '國際編碼', '數量', '幣別', '對台幣匯率', '輸入價格基準',
+          '紀錄時間', '購買人', '品項名稱', '國際編碼', '數量', '幣別', '對台幣匯率', '輸入價格基準',
           '輸入單價', '稅率(%)', '折扣類型', '折扣數值',
           '折扣前未稅(外幣)', '折扣前含稅(外幣)', '折扣後未稅(外幣)', '折扣後含稅(外幣)',
           '折後未稅(約台幣)', '折後含稅(約台幣)', '折扣省下(約台幣)',
@@ -1616,6 +1784,7 @@
           const time = new Date(item.createdAt || Date.now()).toLocaleString('zh-TW');
           return [
             time,
+            item.buyer || '',
             item.name,
             item.barcode ? ('="' + item.barcode + '"') : '',
             c.qty,
@@ -1750,12 +1919,187 @@
           });
         });
 
-        // Barcode live validation & scanner Enter key jump
+        // Online Barcode Product Name Lookup (Local history -> Open Food / Beauty / Products Facts)
+        let lookupDebounceTimer = null;
+        let lastAutoLookedUpCode = '';
+        let activeLookupController = null;
+
+        function setLookupStatus(html, tone) {
+          const el = document.getElementById('barcode-lookup-status');
+          if (!el) return;
+          if (!html) {
+            el.classList.add('hidden');
+            el.innerHTML = '';
+            return;
+          }
+          const styles = {
+            loading: 'bg-sky-50 border-sky-200 text-sky-800',
+            success: 'bg-emerald-50 border-emerald-200 text-emerald-800',
+            warn: 'bg-amber-50 border-amber-200 text-amber-800',
+            info: 'bg-slate-50 border-slate-200 text-slate-600'
+          };
+          el.className = 'text-[11px] px-2.5 py-1.5 rounded-lg border flex flex-wrap items-center justify-between gap-1.5 ' + (styles[tone] || styles.info);
+          el.innerHTML = html;
+          el.classList.remove('hidden');
+        }
+
+        function fetchOpenFactsProduct(baseUrl, code, signal) {
+          const url = baseUrl + '/api/v2/product/' + encodeURIComponent(code) + '.json?fields=product_name,product_name_zh,product_name_ja,product_name_en,brands,quantity';
+          return fetch(url, { signal })
+            .then(res => res.ok ? res.json() : null)
+            .then(data => {
+              if (!data || data.status !== 1 || !data.product) return null;
+              const p = data.product;
+              const rawName = (p.product_name_zh || p.product_name_ja || p.product_name || p.product_name_en || '').trim();
+              if (!rawName) return null;
+              const brand = (p.brands || '').split(',')[0].trim();
+              const qty = (p.quantity || '').trim();
+              let fullName = rawName;
+              if (brand && !fullName.toLowerCase().includes(brand.toLowerCase())) {
+                fullName = brand + ' ' + fullName;
+              }
+              if (qty && !fullName.toLowerCase().includes(qty.toLowerCase())) {
+                fullName = fullName + ' ' + qty;
+              }
+              return fullName.trim();
+            })
+            .catch(() => null);
+        }
+
+        async function lookupBarcodeProductName(rawCode, options) {
+          const opts = options || {};
+          const code = String(rawCode || '').trim();
+          if (code.length < 8) {
+            if (!opts.isAuto) {
+              showToast('請先輸入至少 8 碼的國際編碼再查詢', 'info');
+            }
+            return;
+          }
+
+          const nameInput = document.getElementById('input-name');
+          const alreadyHasName = Boolean(nameInput.value.trim());
+
+          // 1. Check local history first (works offline too)
+          const localMatch = state.items.find(i => (i.barcode || '').trim() === code && (i.name || '').trim());
+          if (localMatch) {
+            if (!alreadyHasName || opts.forceOverwrite) {
+              nameInput.value = localMatch.name.replace(/\s*\(範例\)$/, '');
+              setLookupStatus('<span>✓ 已從本機歷史紀錄自動帶入品名</span>', 'success');
+              if (!opts.isAuto) showToast('已從本機紀錄找到品名：' + nameInput.value);
+              return;
+            }
+          }
+
+          // 2. Check online state
+          if (navigator.onLine === false) {
+            setLookupStatus('<span>目前無網路連線，已僅記錄商品條碼</span>', 'info');
+            if (!opts.isAuto) showToast('目前處於離線狀態，無法聯網查品名', 'info');
+            return;
+          }
+
+          // Cancel previous in-flight lookup
+          if (activeLookupController) {
+            try { activeLookupController.abort(); } catch (e) {}
+          }
+          activeLookupController = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          const signal = activeLookupController ? activeLookupController.signal : undefined;
+          const timeoutId = setTimeout(() => {
+            if (activeLookupController) activeLookupController.abort();
+          }, 8000);
+
+          setLookupStatus('<span>正在聯網查詢條碼 ' + escapeHtml(code) + ' 品名...</span>', 'loading');
+
+          const sources = [
+            { label: 'Open Food Facts', base: 'https://world.openfoodfacts.org' },
+            { label: 'Open Beauty Facts', base: 'https://world.openbeautyfacts.org' },
+            { label: 'Open Products Facts', base: 'https://world.openproductsfacts.org' }
+          ];
+
+          let foundName = null;
+          let foundSource = '';
+          for (const srcInfo of sources) {
+            foundName = await fetchOpenFactsProduct(srcInfo.base, code, signal);
+            if (foundName) {
+              foundSource = srcInfo.label;
+              break;
+            }
+          }
+          clearTimeout(timeoutId);
+
+          if (foundName) {
+            if (!nameInput.value.trim() || opts.forceOverwrite) {
+              nameInput.value = foundName;
+              setLookupStatus('<span>✓ 已從 ' + foundSource + ' 自動填入品名</span>', 'success');
+              showToast('已自動填入品名：' + foundName);
+            } else {
+              setLookupStatus(
+                '<span>查到品名：<strong>' + escapeHtml(foundName) + '</strong></span>' +
+                '<button type="button" data-use-found-name="' + escapeHtml(foundName) + '" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold hover:bg-emerald-700">套用覆蓋</button>',
+                'success'
+              );
+            }
+          } else {
+            const googleUrl = 'https://www.google.com/search?q=' + encodeURIComponent(code);
+            setLookupStatus(
+              '<span>開放資料庫查無此條碼（已保留條碼）</span>' +
+              '<a href="' + googleUrl + '" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">Google 搜尋此條碼 ↗</a>',
+              'warn'
+            );
+          }
+        }
+
+        // Toggle auto lookup preference
+        const autoLookupToggle = document.getElementById('toggle-auto-lookup');
+        autoLookupToggle.checked = state.prefs.autoLookupBarcode;
+        autoLookupToggle.addEventListener('change', (e) => {
+          state.prefs.autoLookupBarcode = e.target.checked;
+          storageSet(STORAGE_KEY_PREFS, state.prefs);
+          if (!e.target.checked) {
+            setLookupStatus('<span>已關閉自動聯網查品名，僅記錄商品條碼</span>', 'info');
+          } else {
+            setLookupStatus('', 'info');
+          }
+        });
+
+        document.getElementById('btn-lookup-barcode').addEventListener('click', () => {
+          lookupBarcodeProductName(document.getElementById('input-barcode').value, { forceOverwrite: true, isAuto: false });
+        });
+
+        document.getElementById('barcode-lookup-status').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-use-found-name]');
+          if (btn) {
+            document.getElementById('input-name').value = btn.dataset.useFoundName;
+            showToast('已套用品項名稱');
+          }
+        });
+
+        // Barcode live validation, optional auto-lookup & scanner Enter key jump
         const barcodeInput = document.getElementById('input-barcode');
-        barcodeInput.addEventListener('input', updateBarcodeBadge);
+        barcodeInput.addEventListener('input', () => {
+          updateBarcodeBadge();
+          clearTimeout(lookupDebounceTimer);
+          const clean = barcodeInput.value.trim();
+          if (!clean) {
+            lastAutoLookedUpCode = '';
+            setLookupStatus('', 'info');
+            return;
+          }
+          if (state.prefs.autoLookupBarcode && /^\d{8,14}$/.test(clean) && clean !== lastAutoLookedUpCode) {
+            lookupDebounceTimer = setTimeout(() => {
+              lastAutoLookedUpCode = clean;
+              lookupBarcodeProductName(clean, { forceOverwrite: false, isAuto: true });
+            }, 650);
+          }
+        });
         barcodeInput.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
+            const clean = barcodeInput.value.trim();
+            if (state.prefs.autoLookupBarcode && /^\d{8,14}$/.test(clean) && clean !== lastAutoLookedUpCode) {
+              clearTimeout(lookupDebounceTimer);
+              lastAutoLookedUpCode = clean;
+              lookupBarcodeProductName(clean, { forceOverwrite: false, isAuto: true });
+            }
             document.getElementById('input-price').focus();
           }
         });
@@ -1799,6 +2143,7 @@
 
           const record = {
             id: editId || ('item-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+            buyer: document.getElementById('input-buyer').value.trim(),
             name,
             barcode: document.getElementById('input-barcode').value.trim(),
             qty: Math.max(1, parseInt(document.getElementById('input-qty').value, 10) || 1),
@@ -1851,6 +2196,14 @@
           if (btn) applyLocationToForm(btn.dataset.applyLoc);
         });
 
+        // Quick buyer chips delegation
+        document.getElementById('quick-buyers-list').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-apply-buyer]');
+          if (btn) {
+            document.getElementById('input-buyer').value = btn.dataset.applyBuyer;
+          }
+        });
+
         // Items list actions delegation
         document.getElementById('items-list').addEventListener('click', (e) => {
           const copyBtn = e.target.closest('[data-copy-barcode]');
@@ -1858,11 +2211,23 @@
             copyText(copyBtn.dataset.copyBarcode, '國際編碼');
             return;
           }
+          const filterBuyerBtn = e.target.closest('[data-filter-buyer]');
+          if (filterBuyerBtn) {
+            state.filters.buyer = filterBuyerBtn.dataset.filterBuyer;
+            document.getElementById('filter-buyer').value = state.filters.buyer;
+            renderItemsList();
+            return;
+          }
           const filterLocBtn = e.target.closest('[data-filter-loc]');
           if (filterLocBtn) {
             state.filters.location = filterLocBtn.dataset.filterLoc;
             document.getElementById('filter-location').value = state.filters.location;
             renderItemsList();
+            return;
+          }
+          const dupBtn = e.target.closest('[data-duplicate-item]');
+          if (dupBtn) {
+            startDuplicateItem(dupBtn.dataset.duplicateItem);
             return;
           }
           const editBtn = e.target.closest('[data-edit-item]');
@@ -1888,6 +2253,10 @@
           state.filters.search = e.target.value;
           renderItemsList();
         });
+        document.getElementById('filter-buyer').addEventListener('change', (e) => {
+          state.filters.buyer = e.target.value;
+          renderItemsList();
+        });
         document.getElementById('filter-location').addEventListener('change', (e) => {
           state.filters.location = e.target.value;
           renderItemsList();
@@ -1902,9 +2271,11 @@
         });
         document.getElementById('btn-clear-filters').addEventListener('click', () => {
           state.filters.search = '';
+          state.filters.buyer = '';
           state.filters.location = '';
           state.filters.currency = '';
           document.getElementById('filter-search').value = '';
+          document.getElementById('filter-buyer').value = '';
           document.getElementById('filter-location').value = '';
           document.getElementById('filter-currency').value = '';
           renderItemsList();
@@ -2040,6 +2411,12 @@
           updateBarcodeBadge();
           playScanBeep();
           showToast('掃描成功！已填入國際編碼：' + clean);
+          if (state.prefs.autoLookupBarcode) {
+            lastAutoLookedUpCode = clean;
+            lookupBarcodeProductName(clean, { forceOverwrite: false, isAuto: true });
+          } else {
+            setLookupStatus('<span>已僅記錄條碼（如需查品名可點右側「手動聯網查品名」）</span>', 'info');
+          }
           document.getElementById('input-price').focus();
         }
 
